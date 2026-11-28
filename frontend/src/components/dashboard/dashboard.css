@@ -1,0 +1,241 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-size: 11px;
+  color: #000000;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.explorer-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #ece9d8;
+}
+
+/* Top Path Bar */
+.path-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background-color: #ece9d8;
+  border-bottom: 1px solid #aca899;
+}
+
+.back-btn {
+  padding: 3px 10px;
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-size: 11px;
+  color: #000000;
+  background: linear-gradient(to bottom, #ffffff, #dedbd0);
+  border: 1px solid #9e9a8d;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.back-btn:hover:not(:disabled) {
+  border-color: #316ac5;
+}
+
+.back-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.path-label {
+  color: #555555;
+}
+
+.path-display {
+  flex: 1;
+  padding: 4px 8px;
+  background-color: #ffffff;
+  border: 1px solid #7f9db9;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Drive Storage Progress Bar */
+.storage-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: linear-gradient(to bottom, #f7f6f0, #e5e2d5);
+  border-bottom: 1px solid #aca899;
+}
+
+.storage-label {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.progress-track {
+  flex: 1;
+  max-width: 320px;
+  height: 14px;
+  background-color: #ffffff;
+  border: 1px solid #8c8c8c;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(to bottom, #6ad14b 0%, #3aa624 50%, #2d8a1a 100%);
+}
+
+.progress-fill.critical {
+  background: linear-gradient(to bottom, #f06553 0%, #d42a15 50%, #b51f0d 100%);
+}
+
+.storage-text {
+  color: #333333;
+  white-space: nowrap;
+}
+
+/* Main Background Area */
+.explorer-bg {
+  flex: 1;
+  background-color: #ffffff;
+  overflow-y: auto;
+  user-select: none;
+}
+
+/* Picture Mode */
+.picture-grid {
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 12px;
+}
+
+.folder-btn {
+  width: 96px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-size: 11px;
+  color: #000000;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.folder-btn:hover {
+  background-color: #eef4fc;
+  border-color: #b8d6fb;
+}
+
+.folder-btn:focus,
+.folder-btn:active {
+  background-color: #dbeafe;
+  border-color: #316ac5;
+  outline: none;
+}
+
+.folder-icon {
+  font-size: 38px;
+  line-height: 1;
+}
+
+.folder-name {
+  text-align: center;
+  word-break: break-word;
+  line-height: 1.25;
+}
+
+/* Details Mode (Windows XP Table) */
+.details-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.details-table thead th {
+  text-align: left;
+  font-weight: normal;
+  padding: 5px 10px;
+  background: linear-gradient(to bottom, #ffffff, #ece9d8);
+  border-bottom: 1px solid #aca899;
+  border-right: 1px solid #d4d0c8;
+  color: #333333;
+}
+
+.details-table tbody tr {
+  cursor: pointer;
+}
+
+.details-table tbody tr:hover {
+  background-color: #eef4fc;
+}
+
+.details-table tbody td {
+  padding: 5px 10px;
+  border-bottom: 1px solid #f0f0f0;
+  white-space: nowrap;
+}
+
+.table-icon {
+  margin-right: 6px;
+  font-size: 14px;
+}
+
+/* Windows XP Context Menu */
+.xp-context-menu {
+  position: fixed;
+  z-index: 1000;
+  width: 170px;
+  padding: 3px;
+  background-color: #ffffff;
+  border: 1px solid #aca899;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-item {
+  width: 100%;
+  padding: 5px 10px;
+  text-align: left;
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-size: 11px;
+  color: #000000;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background-color: #316ac5;
+  color: #ffffff;
+}
+
+.menu-item.active-mode {
+  font-weight: bold;
+}
+
+.menu-divider {
+  height: 1px;
+  background-color: #d4d0c8;
+  margin: 3px 4px;
+}

@@ -1,0 +1,139 @@
+<div class="explorer-container" (click)="closeContextMenu()">
+  <!-- Top Path Bar -->
+  <div class="path-bar">
+    <button
+      type="button"
+      class="back-btn"
+      [disabled]="!activeDrive"
+      (click)="goBack()"
+    >
+      ← Back
+    </button>
+    <span class="path-label">Address:</span>
+    <div class="path-display">{{ currentPath }}</div>
+  </div>
+
+  <!-- Drive Storage Progress Bar (only visible after clicking a drive) -->
+  @if (activeDrive) {
+    <div class="storage-bar">
+      <span class="storage-label">
+        {{ activeDrive.name }} ({{ activeDrive.letter }}:) Storage:
+      </span>
+      <div class="progress-track">
+        <div
+          class="progress-fill"
+          [class.critical]="activeDrive.usedPercent >= 85"
+          [style.width.%]="activeDrive.usedPercent"
+        ></div>
+      </div>
+      <span class="storage-text">
+        {{ activeDrive.freeGb }} GB free of {{ activeDrive.totalGb }} GB
+      </span>
+    </div>
+  }
+
+  <!-- Main Background Area (Right-click on PC, 2-finger tap on Mobile) -->
+  <div
+    class="explorer-bg"
+    (contextmenu)="onContextMenu($event)"
+    (touchstart)="onTouchStart($event)"
+  >
+    <!-- PICTURE MODE (Icon Grid) -->
+    @if (viewMode === 'picture') {
+      <div class="picture-grid">
+        @if (!activeDrive) {
+          <!-- Stage 1: Drives Only -->
+          @for (drive of drives; track drive.letter) {
+            <button type="button" class="folder-btn" (click)="openDrive(drive)">
+              <span class="folder-icon">🖴</span>
+              <span class="folder-name">{{ drive.name }} ({{ drive.letter }}:)</span>
+            </button>
+          }
+        } @else {
+          <!-- Stage 2: Folders / Files inside the selected drive -->
+          @for (item of currentItems; track item.name) {
+            <button type="button" class="folder-btn" (click)="openItem(item)">
+              <span class="folder-icon">{{ item.icon }}</span>
+              <span class="folder-name">{{ item.name }}</span>
+            </button>
+          }
+        }
+      </div>
+    } @else {
+      <!-- DETAILS MODE (Table with Date, Type, Size) -->
+      <table class="details-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Date Modified</th>
+            <th>Type</th>
+            <th>Size</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (!activeDrive) {
+            @for (drive of drives; track drive.letter) {
+              <tr (click)="openDrive(drive)">
+                <td>
+                  <span class="table-icon">🖴</span>
+                  {{ drive.name }} ({{ drive.letter }}:)
+                </td>
+                <td>{{ drive.dateModified }}</td>
+                <td>Local Disk</td>
+                <td>{{ drive.totalGb }} GB</td>
+              </tr>
+            }
+          } @else {
+            @for (item of currentItems; track item.name) {
+              <tr (click)="openItem(item)">
+                <td>
+                  <span class="table-icon">{{ item.icon }}</span>
+                  {{ item.name }}
+                </td>
+                <td>{{ item.dateModified }}</td>
+                <td>{{ item.type }}</td>
+                <td>{{ item.size }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <!-- Right-Click / 2-Finger Tap Context Menu -->
+  @if (contextMenuVisible) {
+    <div
+      class="xp-context-menu"
+      [style.left.px]="contextMenuX"
+      [style.top.px]="contextMenuY"
+      (click)="$event.stopPropagation()"
+    >
+      <button type="button" class="menu-item" (click)="onAddFile()">
+        <span>📄 Add File</span>
+      </button>
+      <button type="button" class="menu-item" (click)="onNewFolder()">
+        <span>📁 New Folder</span>
+      </button>
+
+      <div class="menu-divider"></div>
+
+      <button
+        type="button"
+        class="menu-item"
+        [class.active-mode]="viewMode === 'details'"
+        (click)="setViewMode('details')"
+      >
+        <span>☰ Show in Details</span>
+      </button>
+      <button
+        type="button"
+        class="menu-item"
+        [class.active-mode]="viewMode === 'picture'"
+        (click)="setViewMode('picture')"
+      >
+        <span>⊞ Show in Picture</span>
+      </button>
+    </div>
+  }
+</div>

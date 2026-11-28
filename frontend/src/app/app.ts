@@ -1,8 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { Login } from '../components/login/login';
+import { Register } from '../components/register/register';
+import { Dashboard } from '../components/dashboard/dashboard';
+
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, Login, Register, Dashboard],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

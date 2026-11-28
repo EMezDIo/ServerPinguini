@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Login</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <div class="login-window">
+    <div class="title-bar">
+        <span>Member Login</span>
+    </div>
+
+    <form (ngSubmit)="onLogin()" class="login-form">
+        <div class="form-row">
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" [(ngModel)]="username" autocomplete="username">
+        </div>
+
+        <div class="form-row">
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" [(ngModel)]="password" autocomplete="current-password">
+        </div>
+
+        <div class="button-row">
+        <button type="submit">Log In</button>
+        </div>
+
+        <p class="status-message" [style.color]="statusColor">{{ statusMessage }}</p>
+    </form>
+    </div>
+
+</body>
+</html>

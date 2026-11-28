@@ -1,0 +1,33 @@
+<div class="register-window">
+  <div class="title-bar">
+    <span>Member Registration</span>
+  </div>
+
+  <form (ngSubmit)="onRegister()" class="register-form">
+    <div class="form-row">
+      <label for="username">Username:</label>
+      <input type="text" id="username" name="username" [(ngModel)]="username" autocomplete="username">
+    </div>
+
+    <div class="form-row">
+      <label for="email">Email:</label>
+      <input type="email" id="email" name="email" [(ngModel)]="email" autocomplete="email">
+    </div>
+
+    <div class="form-row">
+      <label for="password">Password:</label>
+      <input type="password" id="password" name="password" [(ngModel)]="password" autocomplete="new-password">
+    </div>
+
+    <div class="form-row">
+      <label for="confirmPassword">Confirm:</label>
+      <input type="password" id="confirmPassword" name="confirmPassword" [(ngModel)]="confirmPassword" autocomplete="new-password">
+    </div>
+
+    <div class="button-row">
+      <button type="submit">Register</button>
+    </div>
+
+    <p class="status-message" [style.color]="statusColor">{{ statusMessage }}</p>
+  </form>
+</div>
