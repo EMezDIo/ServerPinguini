@@ -17,6 +17,7 @@ interface DriveItem {
   dateModified: string;
   items: FolderItem[];
 }
+
 @Component({
   imports: [],
   selector: 'app-dashboard',
@@ -166,8 +167,5 @@ export class Dashboard {
   onNewFolder(): void {
     // Empty/static placeholder for now
     this.closeContextMenu();
-  }
-  changemode():void{
-    this.setViewMode(this.viewMode === 'picture' ? 'details' : 'picture');
   }
 }
