@@ -26,6 +26,7 @@ app.get('/api/health', async () => {
 app.post('/api/get-folders', async (request, reply) => {
   const { JSONpath } = request.body;
   let elements = [];
+  //JSONpath = JSONpath.split(";")[0];
   let RequestedPath = path.join(StoragePath, JSONpath);
   const {error, stdout, stderr} = await execAsync(`ls -all "${RequestedPath}"`);
   try{
@@ -67,9 +68,31 @@ app.post('/api/get-folders', async (request, reply) => {
 });
 
 app.post('/api/get-drives',async (request, reply) => {
-  // Implement logic to retrieve drives
-  // For now, return a placeholder response
-  return { drives: ['C:\\', 'D:\\'] };
+  let MountPoints = [];
+  let drives = [];
+  let RequestedPath = path.join(__dirname, "../../MountedDevices");
+  const {stdout, stderr} = await execAsync(`ls "${RequestedPath}"`);
+  MountPoints = stdout.split("\n");
+  MountPoints.pop();
+  console.log(MountPoints);
+  try{
+    for (const MountPoint of MountPoints) {
+      let RequestedPath = path.join(__dirname, "../../MountedDevices", MountPoint);
+      const {stdout, stderr} = await execAsync(`df -h "${RequestedPath}"`);
+      let detalii = stdout.split("\n")[1].replace(/\s+/g, " ").split(" ");
+      let use = detalii[4].replace(/[^\d.]/g, '');
+      let avail = detalii[1];
+      let free = ((100 - parseFloat(use))*parseFloat(detalii[1].replace(/[^\d.]/g, ''))/100).toString()+detalii[1][detalii[1].length-1];
+
+      if(detalii[5] !== "/"){
+        drives.push({MountPoint, use, avail, free});
+      }
+    }
+    return reply.code(200).send({ drives });
+  }catch (error) {
+    console.error(`exec error: ${error}`);
+    return reply.code(500).send({ error: 'Failed to retrieve drives' });
+  }
 });
 
 // 2. Serve compiled Angular static files
@@ -95,10 +118,3 @@ app.listen({ port: 8000, host: '0.0.0.0' }, (err) => {
   }
 });
 
-
-
-
-
-
-
-//const MountPath = path.join(__dirname, '../../Storage Proiect ');
