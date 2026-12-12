@@ -4,7 +4,7 @@
     <button
       type="button"
       class="back-btn"
-      [disabled]="!activeDrive"
+      [disabled]="!activeDrive()"
       (click)="goBack()"
     >
       ← Back
@@ -14,20 +14,20 @@
   </div>
 
   <!-- Drive Storage Progress Bar (only visible after clicking a drive) -->
-  @if (activeDrive) {
+  @if (activeDrive(); as drive) {
     <div class="storage-bar">
       <span class="storage-label">
-        {{ activeDrive.name }} ({{ activeDrive.letter }}:) Storage:
+        {{ drive.MountPoint }} Storage:
       </span>
       <div class="progress-track">
         <div
           class="progress-fill"
-          [class.critical]="activeDrive.usedPercent >= 85"
-          [style.width.%]="activeDrive.usedPercent"
+          [class.critical]="drive.used >= 85"
+          [style.width.%]="drive.used"
         ></div>
       </div>
       <span class="storage-text">
-        {{ activeDrive.freeGb }} GB free of {{ activeDrive.totalGb }} GB
+        {{ drive.FreeSpace }} free of {{ drive.avail }}
       </span>
     </div>
   }
@@ -39,19 +39,19 @@
     (touchstart)="onTouchStart($event)"
   >
     <!-- PICTURE MODE (Icon Grid) -->
-    @if (viewMode === 'picture') {
+    @if (viewMode() === 'picture') {
       <div class="picture-grid">
-        @if (!activeDrive) {
+        @if (!activeDrive()) {
           <!-- Stage 1: Drives Only -->
-          @for (drive of drives; track drive.letter) {
+          @for (drive of Drives(); track drive.MountPoint) {
             <button type="button" class="folder-btn" (click)="openDrive(drive)">
               <span class="folder-icon">🖴</span>
-              <span class="folder-name">{{ drive.name }} ({{ drive.letter }}:)</span>
+              <span class="folder-name">{{ drive.MountPoint }}</span>
             </button>
           }
         } @else {
           <!-- Stage 2: Folders / Files inside the selected drive -->
-          @for (item of currentItems; track item.name) {
+          @for (item of currentItems(); track item.name) {
             <button type="button" class="folder-btn" (click)="openItem(item)">
               <span class="folder-icon">{{ item.icon }}</span>
               <span class="folder-name">{{ item.name }}</span>
@@ -71,20 +71,20 @@
           </tr>
         </thead>
         <tbody>
-          @if (!activeDrive) {
-            @for (drive of drives; track drive.letter) {
+          @if (!activeDrive()) {
+            @for (drive of Drives(); track drive.MountPoint) {
               <tr (click)="openDrive(drive)">
                 <td>
                   <span class="table-icon">🖴</span>
-                  {{ drive.name }} ({{ drive.letter }}:)
+                  {{ drive.MountPoint }}
                 </td>
-                <td>{{ drive.dateModified }}</td>
-                <td>Local Disk</td>
-                <td>{{ drive.totalGb }} GB</td>
+                <td>—</td>
+                <td>Drive</td>
+                <td>{{ drive.avail }}</td>
               </tr>
             }
           } @else {
-            @for (item of currentItems; track item.name) {
+            @for (item of currentItems(); track item.name) {
               <tr (click)="openItem(item)">
                 <td>
                   <span class="table-icon">{{ item.icon }}</span>
@@ -121,7 +121,7 @@
       <button
         type="button"
         class="menu-item"
-        [class.active-mode]="viewMode === 'details'"
+        [class.active-mode]="viewMode() === 'details'"
         (click)="setViewMode('details')"
       >
         <span>☰ Show in Details</span>
@@ -129,7 +129,7 @@
       <button
         type="button"
         class="menu-item"
-        [class.active-mode]="viewMode === 'picture'"
+        [class.active-mode]="viewMode() === 'picture'"
         (click)="setViewMode('picture')"
       >
         <span>⊞ Show in Picture</span>

@@ -1,22 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
 interface FolderItem {
   name: string;
   dateModified: string;
-  type: 'File Folder' | 'File';
+  type: 'folder' | 'file';
   size: string;
   icon: string;
 }
 
 interface DriveItem {
-  name: string;
-  letter: string;
-  totalGb: number;
-  freeGb: number;
-  usedPercent: number;
-  dateModified: string;
-  items: FolderItem[];
+  MountPoint: string;
+  avail: string;
+  FreeSpace: string;
+  used: number;
 }
+
 
 @Component({
   imports: [],
@@ -25,102 +23,70 @@ interface DriveItem {
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
-  viewMode: 'picture' | 'details' = 'picture';
+  viewMode = signal<'picture' | 'details'>('picture');
 
   contextMenuVisible = false;
   contextMenuX = 0;
   contextMenuY = 0;
 
-  drives: DriveItem[] = [
-    {
-      name: 'Local Disk',
-      letter: 'C',
-      totalGb: 120,
-      freeGb: 42.5,
-      usedPercent: 65,
-      dateModified: '11/28/2026 09:15 AM',
-      items: [
-        { name: 'Program Files', dateModified: '11/20/2026 02:14 PM', type: 'File Folder', size: '18.4 GB', icon: '📁' },
-        { name: 'Users', dateModified: '11/28/2026 08:40 AM', type: 'File Folder', size: '24.1 GB', icon: '📁' },
-        { name: 'Windows', dateModified: '11/15/2026 11:05 AM', type: 'File Folder', size: '31.2 GB', icon: '📁' },
-        { name: 'Downloads', dateModified: '11/27/2026 06:30 PM', type: 'File Folder', size: '3.8 GB', icon: '📁' }
-      ]
-    },
-    {
-      name: 'Data',
-      letter: 'D',
-      totalGb: 500,
-      freeGb: 210.0,
-      usedPercent: 58,
-      dateModified: '11/27/2026 04:50 PM',
-      items: [
-        { name: 'Documents', dateModified: '11/26/2026 01:12 PM', type: 'File Folder', size: '4.2 GB', icon: '📁' },
-        { name: 'Projects', dateModified: '11/28/2026 07:55 PM', type: 'File Folder', size: '12.6 GB', icon: '📁' },
-        { name: 'Music', dateModified: '10/19/2026 09:20 PM', type: 'File Folder', size: '48.0 GB', icon: '📁' },
-        { name: 'Videos', dateModified: '11/02/2026 03:45 PM', type: 'File Folder', size: '225.2 GB', icon: '📁' }
-      ]
-    },
-    {
-      name: 'Backups',
-      letter: 'E',
-      totalGb: 1000,
-      freeGb: 95.2,
-      usedPercent: 90,
-      dateModified: '11/25/2026 11:00 PM',
-      items: [
-        { name: 'System_Backup', dateModified: '11/25/2026 11:00 PM', type: 'File Folder', size: '510.0 GB', icon: '📁' },
-        { name: 'Archives', dateModified: '09/14/2026 05:10 PM', type: 'File Folder', size: '280.4 GB', icon: '📁' },
-        { name: 'Photos_2004', dateModified: '08/03/2026 12:30 PM', type: 'File Folder', size: '114.4 GB', icon: '📁' }
-      ]
-    }
-  ];
+  Drives = signal<DriveItem[]> ([]);
+  activeDrive = signal<DriveItem | null>(null);
+  folderPath = signal<string[]>([]);
 
-  activeDrive: DriveItem | null = null;
-  folderPath: string[] = [];
+  currentItems = signal<FolderItem[]>([]);
 
-  private subfolderItems: FolderItem[] = [
-    { name: 'Subfolder 1', dateModified: '11/28/2026 10:00 AM', type: 'File Folder', size: '120 MB', icon: '📁' },
-    { name: 'Subfolder 2', dateModified: '11/27/2026 04:15 PM', type: 'File Folder', size: '45 MB', icon: '📁' }
-  ];
+  getFolders: string = '/api/get-folders';
+  getDrives: string = '/api/get-drives';
+
+  ngOnInit(): void {
+    this.fetchDrives();
+  };
 
   get currentPath(): string {
-    if (!this.activeDrive) {
+    if (!this.activeDrive()) {
       return 'My Computer';
     }
-    if (this.folderPath.length === 0) {
-      return `${this.activeDrive.letter}:\\`;
+    if (this.folderPath().length === 0) {
+      return `${this.activeDrive()?.MountPoint}\/`;
     }
-    return `${this.activeDrive.letter}:\\${this.folderPath.join('\\')}`;
+    return `${this.activeDrive()?.MountPoint}\/${this.folderPath().join('\/')}`;
   }
 
-  get currentItems(): FolderItem[] {
-    if (!this.activeDrive) {
-      return [];
-    }
-    if (this.folderPath.length > 0) {
-      return this.subfolderItems;
-    }
-    return this.activeDrive.items;
-  }
+  
 
   openDrive(drive: DriveItem): void {
-    this.activeDrive = drive;
-    this.folderPath = [];
+    this.activeDrive.set(drive);
+    this.folderPath.set([]);
+    this.getFolderList().then(folders => {
+      this.currentItems.set(folders);
+      console.log(this.currentItems());
+      console.log(`Current drive: ${this.activeDrive()?.MountPoint}`);
+    });
     this.closeContextMenu();
   }
 
   openItem(item: FolderItem): void {
-    if (item.type === 'File Folder') {
-      this.folderPath.push(item.name);
+    if (item.type === 'folder') {
+      this.folderPath.update(paths => [...paths, item.name]);
+      this.getFolderList().then(folders => {
+        this.currentItems.set(folders);
+        console.log(this.currentItems());
+        console.log(`Current path: ${this.currentPath}`);
+      });
     }
     this.closeContextMenu();
   }
 
   goBack(): void {
-    if (this.folderPath.length > 0) {
-      this.folderPath.pop();
+    if (this.folderPath().length > 0) {
+      this.folderPath.update(paths => paths.slice(0, -1));
+      this.getFolderList().then(folders => {
+        this.currentItems.set(folders);
+        console.log(this.currentItems());
+        console.log(`Current path: ${this.currentPath}`);
+      });
     } else {
-      this.activeDrive = null;
+      this.activeDrive.set(null);
     }
     this.closeContextMenu();
   }
@@ -155,7 +121,7 @@ export class Dashboard {
   }
 
   setViewMode(mode: 'picture' | 'details'): void {
-    this.viewMode = mode;
+    this.viewMode.set(mode);
     this.closeContextMenu();
   }
 
@@ -167,5 +133,116 @@ export class Dashboard {
   onNewFolder(): void {
     // Empty/static placeholder for now
     this.closeContextMenu();
+  }
+
+  fetchDrives = async () => {
+    try {
+      const response = await fetch(this.getDrives, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },  // Only include body if data is provided
+        body: JSON.stringify({})  // Sending an empty object as the body
+      }).then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      }).then(data => {
+        //console.log('Fetched drives:', data);
+        let items : DriveItem[] = [];
+        data.drives.forEach((drive: any) => {
+          let item : DriveItem = {
+            MountPoint: drive.MountPoint,
+            avail: drive.avail,
+            FreeSpace: drive.free,
+            used: parseFloat(drive.use)
+          };
+          console.log('Processed drive:', item);
+          items.push(item);
+        });
+        this.Drives.set(items);
+        //console.log('Processed drives:', this.Drives());
+      });
+    } catch (error) {
+      console.error('Error fetching drives:', error);
+    }
+  };
+
+  async fetchFolders (path: string) : Promise<FolderItem[]> {
+    let folderList : FolderItem[] = [];
+    try {
+      const response = await fetch(this.getFolders, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },  // Only include body if data is provided
+        body: JSON.stringify({"JSONpath": path})  // Sending the path as the body
+      }).then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      }).then(data => {
+        //console.log('Fetched folders:', data);
+        if (!data.elements) {
+          console.error('No folders found in the response:', data);
+          folderList = [];
+          return;
+        }else{
+          let items : FolderItem[] = [];
+          data.elements.forEach((folder: any) => {
+            let folderItem: FolderItem = {
+              name: folder.nume,
+              dateModified: this.formatNiceDate(folder.dataModificare),
+              type: folder.tip,
+              size: folder.marime,
+              icon: folder.tip === 'folder' ? '📁' : '📄'
+            };
+            items.push(folderItem);
+          });
+          folderList = items;
+        }
+        //console.log('Processed folders:', folderList);
+      });
+    } catch (error) {
+      console.error('Error fetching folders:', error);
+    }
+    return folderList;
+  };
+
+  async getFolderList(name: string = "/"): Promise<FolderItem[]> {
+    let folderList: FolderItem[] = [];
+    let path: string = '';
+    if (!this.activeDrive) {
+      return folderList; // Return empty list if no active drive
+    }
+    if (this.folderPath().length > 0) {
+      path = `${this.activeDrive()?.MountPoint}\/${this.folderPath().join('\/')}\/${name}`;
+    }else {
+      path = `${this.activeDrive()?.MountPoint}\/${name}`;
+    }
+    console.log(`Fetching files for path: ${path}`);
+    
+    folderList = await this.fetchFolders(path);
+    //console.log('Fetched folders:', folderList);
+    return folderList;
+  }
+
+  formatNiceDate(isoString: string, locale = undefined, timeZone = undefined): string {
+    const date = new Date(isoString);
+
+    if (Number.isNaN(date.getTime())) {
+      return 'Invalid date';
+    }
+
+    return new Intl.DateTimeFormat(locale, {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone,
+    }).format(date);
   }
 }

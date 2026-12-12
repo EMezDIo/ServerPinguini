@@ -10,8 +10,14 @@ const execAsync = promisify(exec);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = Fastify({ logger: true });
 
+// await fastify.register(cors, {
+//   origin: '*', // Allow all origins for development; adjust for production
+//   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+//   allowedHeaders: ['Content-Type', 'Authorization'],
+//   credentials: true,
+// });
 
-const StoragePath = path.join(__dirname, '../../Storage Proiect');
+const StoragePath = path.join(__dirname, '../../MountedDevices');
 app.register(fastifyStatic, {
   root: StoragePath,
   prefix: '/storage/',
@@ -23,11 +29,47 @@ app.get('/api/health', async () => {
   return { status: 'ok', message: 'Backend is running' };
 });
 
+app.post('/api/login', async (request, reply) => {
+  const { username, password } = request.body;
+  const credentials = JSON.parse(await fs.promises.readFile(path.join(__dirname, 'credentials.json'), 'utf-8'));
+  if (credentials[username] === password) {
+    return reply.code(200).send({ message: 'Login successful' });
+  } else {
+    return reply.code(401).send({ error: 'Invalid credentials' });
+  }
+});
+
+app.post('/api/register',async (request, reply) => {
+  const { username, password } = request.body;
+  const credentialsPath = path.join(__dirname, 'credentials.json');
+  let credentials = {};
+  try {
+    credentials = JSON.parse(await fs.promises.readFile(credentialsPath, 'utf-8'));
+  } catch (err) {
+    console.error('Error reading credentials file:', err);
+  }
+
+  if (credentials[username]) {
+    return reply.code(400).send({ error: 'Username already exists' });
+  }
+
+  credentials[username] = password;
+  try {
+    await fs.promises.writeFile(credentialsPath, JSON.stringify(credentials, null, 2));
+    return reply.code(201).send({ message: 'User registered successfully' });
+  } catch (err) {
+    console.error('Error writing to credentials file:', err);
+    return reply.code(500).send({ error: 'Failed to register user' });
+  }
+});
+
 app.post('/api/get-folders', async (request, reply) => {
-  const { JSONpath } = request.body;
+  let { JSONpath } = request.body;
+  let actualPath = JSONpath.split(";")[0]; //sanitizare path
+  console.log(`\n\n\n\nRequested path: ${actualPath}`);
   let elements = [];
   //JSONpath = JSONpath.split(";")[0];
-  let RequestedPath = path.join(StoragePath, JSONpath);
+  let RequestedPath = path.join(StoragePath, actualPath);
   const {error, stdout, stderr} = await execAsync(`ls -all "${RequestedPath}"`);
   try{
     let fisiere = stdout.split("\n");
@@ -74,7 +116,7 @@ app.post('/api/get-drives',async (request, reply) => {
   const {stdout, stderr} = await execAsync(`ls "${RequestedPath}"`);
   MountPoints = stdout.split("\n");
   MountPoints.pop();
-  console.log(MountPoints);
+  //console.log(MountPoints);
   try{
     for (const MountPoint of MountPoints) {
       let RequestedPath = path.join(__dirname, "../../MountedDevices", MountPoint);
@@ -83,7 +125,7 @@ app.post('/api/get-drives',async (request, reply) => {
       let use = detalii[4].replace(/[^\d.]/g, '');
       let avail = detalii[1];
       let free = ((100 - parseFloat(use))*parseFloat(detalii[1].replace(/[^\d.]/g, ''))/100).toString()+detalii[1][detalii[1].length-1];
-
+      console.log(typeof use);
       if(detalii[5] !== "/"){
         drives.push({MountPoint, use, avail, free});
       }
