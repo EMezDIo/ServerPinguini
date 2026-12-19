@@ -197,7 +197,7 @@ export class Dashboard {
               dateModified: this.formatNiceDate(folder.dataModificare),
               type: folder.tip,
               size: folder.marime,
-              icon: folder.tip === 'folder' ? '📁' : '📄'
+              icon: this.getFileIcon(folder.nume, folder.tip)
             };
             items.push(folderItem);
           });
@@ -244,5 +244,89 @@ export class Dashboard {
       minute: '2-digit',
       timeZone,
     }).format(date);
+  }
+  private readonly EXTENSION_ICONS: Record<string, string> = {
+    // Video
+    mp4: '🎬',
+    mkv: '🎬',
+    avi: '🎬',
+    mov: '🎬',
+    webm: '🎬',
+    wmv: '🎬',
+
+    // Audio
+    mp3: '🎵',
+    wav: '🎵',
+    flac: '🎵',
+    ogg: '🎵',
+    m4a: '🎵',
+
+    // Images
+    png: '🖼️',
+    jpg: '🖼️',
+    jpeg: '🖼️',
+    gif: '🖼️',
+    webp: '🖼️',
+    svg: '🖼️',
+
+    // Office & Documents
+    doc: '📝',
+    docx: '📝',
+    odt: '📝',
+    xls: '📊',
+    xlsx: '📊',
+    csv: '📊',
+    ppt: '📽️',
+    pptx: '📽️',
+    pdf: '📕',
+    txt: '📄',
+    md: '📄',
+    log: '📄',
+
+    // 3D & CAD
+    stl: '🧊',
+    obj: '🧊',
+    '3mf': '🧊',
+    gcode: '🧊',
+    fbx: '🧊',
+    blend: '🧊',
+
+    // Code & Config
+    ts: '💻',
+    js: '💻',
+    py: '💻',
+    java: '💻',
+    c: '💻',
+    cpp: '💻',
+    cs: '💻',
+    go: '💻',
+    rs: '💻',
+    sh: '💻',
+    html: '💻',
+    css: '💻',
+    json: '💻',
+    xml: '💻',
+    yml: '💻',
+    yaml: '💻',
+
+    // Archives & Executables
+    zip: '🗜️',
+    rar: '🗜️',
+    '7z': '🗜️',
+    tar: '🗜️',
+    gz: '🗜️',
+    exe: '⚙️',
+    msi: '⚙️',
+    sh_pkg: '⚙️',
+  };
+
+  getFileIcon(name: string, type: string): string {
+    if (type === 'folder' || type === 'File Folder') {
+      return '📁';
+    }
+
+    const parts = name.toLowerCase().split('.');
+    const ext = parts.length > 1 ? parts.pop()! : '';
+    return this.EXTENSION_ICONS[ext] ?? '📄';
   }
 }
